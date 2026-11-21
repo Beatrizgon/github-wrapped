@@ -1,13 +1,14 @@
 // src/sections/TrendingSection.tsx
 import { useState, useEffect } from 'react';
 import { TrendingCard } from '../components/TrendingCard';
+import { FeaturedRepo } from '../components/FeaturedRepo';
 import type { Locale, translations } from '../i18n/translations';
 
 type Period = 'day' | 'week' | 'month';
 interface TrendingRepo {
   name: string; fullName: string; description: string | null; readmePreview: string | null;
   hasReadme: boolean; url: string;
-  stars: number; language: string | null;
+  stars: number; language: string | null; createdAt: string;
   owner: { username: string; avatarUrl: string };
 }
 interface TrendingSectionProps { locale: Locale; t: (typeof translations)[Locale]; onGenerateWrap: (u: string) => void; }
@@ -51,6 +52,9 @@ export function TrendingSection({ locale, t, onGenerateWrap }: TrendingSectionPr
     f();
   }, [language, locale, period, t.trendingError]);
 
+  // O 1º colocado (mais estrelas no período) vira o destaque; o resto vai para a grade.
+  const [featured, ...others] = repos;
+
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
@@ -90,9 +94,21 @@ export function TrendingSection({ locale, t, onGenerateWrap }: TrendingSectionPr
       {error && !loading && <div style={{ textAlign: 'center', padding: '60px 0', color: '#ef4444', fontSize: '14px' }}>{error}</div>}
       {!loading && !error && repos.length === 0 && <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)', fontSize: '14px' }}>{locale === 'pt' ? 'Nenhum repositório encontrado.' : 'No repos found.'}</div>}
 
-      {!loading && !error && repos.length > 0 && (
+      {!loading && !error && featured && (
+        <FeaturedRepo
+          key={featured.fullName}
+          fullName={featured.fullName} description={featured.description} hasReadme={featured.hasReadme}
+          url={featured.url} stars={featured.stars} language={featured.language} createdAt={featured.createdAt}
+          ownerUsername={featured.owner.username} ownerAvatarUrl={featured.owner.avatarUrl}
+          locale={locale} t={t} onGenerateWrap={onGenerateWrap}
+        />
+      )}
+
+      {!loading && !error && others.length > 0 && (
+        <>
+        <h3 className="featured-more-title">{t.featuredMore}</h3>
         <div className="trending-grid">
-          {repos.map((repo) => (
+          {others.map((repo) => (
             <TrendingCard key={repo.fullName} fullName={repo.fullName} description={repo.description}
               readmePreview={repo.readmePreview} hasReadme={repo.hasReadme}
               url={repo.url} stars={repo.stars} language={repo.language}
@@ -100,6 +116,7 @@ export function TrendingSection({ locale, t, onGenerateWrap }: TrendingSectionPr
               locale={locale} t={t} onGenerateWrap={onGenerateWrap} />
           ))}
         </div>
+        </>
       )}
     </div>
   );

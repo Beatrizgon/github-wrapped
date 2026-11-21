@@ -1,0 +1,139 @@
+/* src/components/ShareWrap.css */
+.share-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(315deg, rgba(139, 92, 246, 0.04) 0%, transparent 60%), var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.share-wrap-preview { display: flex; justify-content: center; }
+
+/* ---------- O card que vira imagem (cores fixas, independentes do tema) ---------- */
+.share-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 360px;
+  height: 450px;
+  padding: 26px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #1d1530 0%, #120d1d 55%, #0a0810 100%);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #f3efff;
+  font-family: 'Open Sans', sans-serif;
+  box-shadow: 0 18px 50px rgba(124, 58, 237, 0.25);
+}
+.share-card-glow {
+  position: absolute;
+  top: -120px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.45), transparent 70%);
+  pointer-events: none;
+}
+.share-card > * { position: relative; }
+
+.share-card-top { display: flex; justify-content: space-between; align-items: center; }
+.share-card-brand { font-size: 17px; font-weight: 800; letter-spacing: -0.4px; }
+.share-card-brand span { color: #a78bfa; }
+.share-card-year {
+  padding: 4px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  font-size: 12px;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+.share-card-profile { display: flex; align-items: center; gap: 14px; }
+.share-card-profile img { width: 58px; height: 58px; border-radius: 50%; border: 2px solid #8b5cf6; }
+.share-card-user { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+.share-card-nickname { margin-top: 2px; font-size: 13px; font-weight: 600; color: #c4b5fd; }
+
+.share-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-card-stats > div {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+}
+.share-card-stats span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #a79bc4; }
+.share-card-stats strong { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+.share-card-stats small { font-size: 13px; font-weight: 600; color: #c4b5fd; }
+
+.share-card-langs { margin-top: auto; }
+.share-card-bar { display: flex; gap: 3px; height: 8px; border-radius: 4px; overflow: hidden; }
+.share-card-bar span { min-width: 6px; }
+.share-card-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: #d9d0f2; }
+.share-card-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.share-card-legend i { width: 8px; height: 8px; border-radius: 50%; }
+
+.share-card-footer { font-size: 11px; color: #7c6f93; letter-spacing: 0.02em; }
+
+/* ---------- Painel de ações ---------- */
+.share-wrap-panel h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary); }
+.share-wrap-panel > p { margin: 8px 0 20px; max-width: 46ch; font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+
+.share-wrap-actions { display: flex; flex-direction: column; gap: 10px; max-width: 320px; }
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.share-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.share-btn:disabled { cursor: progress; opacity: 0.7; }
+.share-btn .material-symbols-rounded { font-size: 18px; }
+.share-btn-primary {
+  border: none;
+  background: var(--gradient-accent);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+}
+.share-btn-primary:hover:not(:disabled) { color: #fff; opacity: 0.95; }
+.share-btn-primary:disabled .material-symbols-rounded { animation: spin 1s linear infinite; }
+.share-btn-in {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #0a66c2;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.share-wrap-feedback { min-height: 20px; margin-top: 10px; font-size: 13px; color: #dc2626; }
+
+@media (max-width: 760px) {
+  .share-wrap { grid-template-columns: 1fr; padding: 20px; gap: 24px; }
+  .share-wrap-actions { max-width: none; }
+}
+
+/* Em telas bem estreitas o card encolhe visualmente, mas o PNG continua 1080×1350 */
+@media (max-width: 420px) {
+  .share-card { transform: scale(0.85); transform-origin: top center; margin-bottom: -68px; }
+}

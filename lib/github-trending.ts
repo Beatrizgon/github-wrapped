@@ -11,6 +11,7 @@ interface GitHubSearchRepo {
   html_url: string;
   stargazers_count: number;
   language: string | null;
+  created_at: string;
   owner: {
     login: string;
     avatar_url: string;
@@ -31,6 +32,7 @@ export interface TrendingRepo {
   url: string;
   stars: number;
   language: string | null;
+  createdAt: string;
   owner: {
     username: string;
     avatarUrl: string;
@@ -144,6 +146,7 @@ export async function fetchTrendingRepos(
       url: repo.html_url,
       stars: repo.stargazers_count,
       language: repo.language,
+      createdAt: repo.created_at,
       owner: {
         username: repo.owner.login,
         avatarUrl: repo.owner.avatar_url,

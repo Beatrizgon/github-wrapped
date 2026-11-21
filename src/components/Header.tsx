@@ -15,8 +15,11 @@ export function Header({ isDark, locale, activeSection, onToggleTheme, onToggleL
   return (
     <header className="header">
       <div className="header-logo">
-        <img src="/logo-icon.png" alt="GitWrapped" className="header-logo-img" />
-        <img src="/logo-text.png" alt="GitWrapped" className="header-logo-text" />
+        <img src="/logo-icon.png" alt="" className="header-logo-img" />
+        {/* Texto em vez de PNG: acompanha o tema (o "Git" branco sumia no light mode) */}
+        <span className="header-logo-text">
+          Git<span className="header-logo-text-accent">Wrapped</span>
+        </span>
       </div>
 
       <nav className="header-nav">

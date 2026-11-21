@@ -2,7 +2,9 @@
 .header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; position: relative; z-index: 4; }
 .header-logo { display: flex; align-items: center; gap: 10px; }
 .header-logo-img { width: 38px; height: 38px; border-radius: 8px; }
-.header-logo-text { height: 24px; width: auto; }
+.header-logo-text { font-family: 'Open Sans', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.6px; line-height: 1; color: var(--text-primary); }
+.header-logo-text-accent { background: linear-gradient(135deg, #A78BFA, #7C3AED); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme='light'] .header-logo-text-accent { background-image: linear-gradient(135deg, #8B5CF6, #6D28D9); }
 .header-nav { display: flex; gap: 3px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 100px; padding: 4px; }
 .header-nav-link { padding: 10px 28px; border-radius: 100px; border: none; background: transparent; color: var(--text-secondary); font-family: 'Open Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
 .header-nav-link:hover { color: var(--text-primary); }

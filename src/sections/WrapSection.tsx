@@ -4,6 +4,7 @@ import { StatsCard } from '../components/StatsCard';
 import { LanguageChart } from '../components/LanguageChart';
 import { WeekChart } from '../components/WeekChart';
 import { NarrativeCard } from '../components/NarrativeCard';
+import { ShareWrap } from '../components/ShareWrap';
 import type { Locale, translations } from '../i18n/translations';
 
 interface TopRepo { name: string; events: number; }
@@ -118,6 +119,13 @@ export function WrapSection({ username, triggerCount, locale, t, onLoadingChange
             <WeekChart title={t.weekActivity} dayLabels={t.days} data={data.weekActivity} />
             <NarrativeCard title={t.narrative} text={data.narrative || t.narrativePlaceholder} />
           </div>
+
+          <ShareWrap
+            username={data.username} avatarUrl={data.avatarUrl}
+            totalCommits={data.totalCommits} longestStreak={data.longestStreak}
+            peakHour={data.peakHour} totalStars={data.totalStars} topLanguages={data.topLanguages}
+            locale={locale} t={t}
+          />
         </>
       )}
     </>
