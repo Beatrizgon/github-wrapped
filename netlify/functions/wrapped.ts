@@ -4,13 +4,16 @@ import {
   fetchUserEvents,
   fetchUserProfile,
 } from '../../lib/github.js';
-import { aggregateStats } from '../../lib/aggregate.js';
+import { aggregateStats, isValidTimeZone } from '../../lib/aggregate.js';
 import { generateNarrative } from '../../lib/gemini.js';
 
 export default async (req: Request, context: Context) => {
   const url = new URL(req.url);
   const username = url.searchParams.get('username');
   const locale = url.searchParams.get('locale') || 'pt';
+  // Fuso do navegador do usuário; sem ele (ou inválido) cai em Brasília.
+  const tzParam = url.searchParams.get('tz') || '';
+  const timeZone = isValidTimeZone(tzParam) ? tzParam : 'America/Sao_Paulo';
 
   if (!username) {
     return new Response(
@@ -29,7 +32,7 @@ export default async (req: Request, context: Context) => {
       fetchUserEvents(username, githubToken),
     ]);
 
-    const stats = aggregateStats(repos, events);
+    const stats = aggregateStats(repos, events, timeZone);
 
     // Gerar narrativa com IA (se a chave existir)
     let narrative = '';

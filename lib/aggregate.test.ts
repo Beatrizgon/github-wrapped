@@ -4,7 +4,7 @@ import {
   calcTopLanguages,
   calcTotalCommits,
   calcPeakHour,
-  calcMostActiveRepo,
+  calcTopRepos,
   calcLongestStreak,
   aggregateStats,
 } from './aggregate';
@@ -82,6 +82,12 @@ describe('calcPeakHour', () => {
 expect(result).toMatch(/^\d{1,2}h$/);  
 });
 
+  it('deve converter para o fuso do usuário (UTC-3 em São Paulo)', () => {
+    // 21h UTC aparece 2x → 18h em Brasília
+    expect(calcPeakHour(mockEvents, 'UTC')).toBe('21h');
+    expect(calcPeakHour(mockEvents, 'America/Sao_Paulo')).toBe('18h');
+  });
+
   it('deve retornar N/A se não houver PushEvents', () => {
     const noCommits: GitHubEvent[] = [
       { type: 'WatchEvent', created_at: '2026-08-10T10:00:00Z', repo: { name: 'x/y' } },
@@ -90,16 +96,14 @@ expect(result).toMatch(/^\d{1,2}h$/);
   });
 });
 
-describe('calcMostActiveRepo', () => {
-  it('deve retornar o repo com mais eventos', () => {
-    const result = calcMostActiveRepo(mockEvents);
-    expect(result.name).toBe('medbot-clone');
+describe('calcTopRepos', () => {
+  it('deve retornar o repo com mais eventos primeiro', () => {
+    const result = calcTopRepos(mockEvents);
+    expect(result[0].name).toBe('medbot-clone');
   });
 
-  it('deve retornar N/A se não houver eventos', () => {
-    const result = calcMostActiveRepo([]);
-    expect(result.name).toBe('N/A');
-    expect(result.events).toBe(0);
+  it('deve retornar array vazio se não houver eventos', () => {
+    expect(calcTopRepos([])).toEqual([]);
   });
 });
 
@@ -131,6 +135,6 @@ describe('aggregateStats', () => {
     expect(stats.topLanguages.length).toBeGreaterThan(0);
     expect(stats.peakHour).toBeDefined();
     expect(stats.longestStreak).toBeGreaterThan(0);
-    expect(stats.mostActiveRepo).toBe('medbot-clone');
+    expect(stats.topRepos[0].name).toBe('medbot-clone');
   });
 });

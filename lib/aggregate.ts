@@ -69,14 +69,49 @@ export function calcTotalStars(repos: GitHubRepo[]): number {
     .reduce((sum, r) => sum + r.stargazers_count, 0);
 }
 
-export function calcPeakHour(events: GitHubEvent[]): string {
+/**
+ * Retorna hora, dia da semana e data (YYYY-MM-DD) de um timestamp ISO
+ * no fuso informado. Necessário porque a função roda na Netlify em UTC:
+ * Date#getHours() lá devolveria a hora UTC, não a do usuário.
+ */
+export function getLocalParts(iso: string, timeZone = 'UTC') {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    weekday: 'short',
+  }).formatToParts(new Date(iso));
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  return {
+    hour: Number(get('hour')),
+    weekday: weekdays.indexOf(get('weekday')),
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+  };
+}
+
+export function isValidTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function calcPeakHour(events: GitHubEvent[], timeZone = 'UTC'): string {
   const pushEvents = events.filter((e) => e.type === 'PushEvent');
 
   if (pushEvents.length === 0) return 'N/A';
 
   const hourCount: Record<number, number> = {};
   pushEvents.forEach((e) => {
-    const hour = new Date(e.created_at).getHours();
+    const { hour } = getLocalParts(e.created_at, timeZone);
     hourCount[hour] = (hourCount[hour] || 0) + 1;
   });
 
@@ -104,31 +139,26 @@ export function calcTopRepos(
     .map(([name, events]) => ({ name, events }));
 }
 
-export function calcWeekActivity(events: GitHubEvent[]): number[] {
+export function calcWeekActivity(events: GitHubEvent[], timeZone = 'UTC'): number[] {
   const pushEvents = events.filter((e) => e.type === 'PushEvent');
   // [dom, seg, ter, qua, qui, sex, sab]
   const days = [0, 0, 0, 0, 0, 0, 0];
 
   pushEvents.forEach((e) => {
-    const day = new Date(e.created_at).getDay();
-    days[day]++;
+    const { weekday } = getLocalParts(e.created_at, timeZone);
+    if (weekday >= 0) days[weekday]++;
   });
 
   return days;
 }
 
-export function calcLongestStreak(events: GitHubEvent[]): number {
+export function calcLongestStreak(events: GitHubEvent[], timeZone = 'UTC'): number {
   const pushEvents = events.filter((e) => e.type === 'PushEvent');
 
   if (pushEvents.length === 0) return 0;
 
   const uniqueDays = [
-    ...new Set(
-      pushEvents.map((e) => {
-        const d = new Date(e.created_at);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      })
-    ),
+    ...new Set(pushEvents.map((e) => getLocalParts(e.created_at, timeZone).date)),
   ].sort();
 
   let longest = 1;
@@ -153,7 +183,8 @@ export function calcLongestStreak(events: GitHubEvent[]): number {
 
 export function aggregateStats(
   repos: GitHubRepo[],
-  events: GitHubEvent[]
+  events: GitHubEvent[],
+  timeZone = 'UTC'
 ): WrappedStats {
   const ownRepos = repos.filter((r) => !r.fork);
 
@@ -162,9 +193,9 @@ export function aggregateStats(
     totalCommits: calcTotalCommits(events),
     totalStars: calcTotalStars(repos),
     topLanguages: calcTopLanguages(repos),
-    peakHour: calcPeakHour(events),
-    longestStreak: calcLongestStreak(events),
+    peakHour: calcPeakHour(events, timeZone),
+    longestStreak: calcLongestStreak(events, timeZone),
     topRepos: calcTopRepos(events, 2),
-    weekActivity: calcWeekActivity(events),
+    weekActivity: calcWeekActivity(events, timeZone),
   };
 }

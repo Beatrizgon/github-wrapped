@@ -34,7 +34,8 @@ export function WrapSection({ username, triggerCount, locale, t, onLoadingChange
   const fetchWrapped = useCallback(async (user: string) => {
     setLoading(true); onLoadingChange(true); setError(''); setData(null);
     try {
-      const r = await fetch(`/.netlify/functions/wrapped?username=${encodeURIComponent(user)}&locale=${locale}`);
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const r = await fetch(`/.netlify/functions/wrapped?username=${encodeURIComponent(user)}&locale=${locale}&tz=${encodeURIComponent(tz)}`);
       if (!r.ok) throw new Error('err');
       setData(await r.json());
     } catch { setError(t.error); }
