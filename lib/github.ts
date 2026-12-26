@@ -1,4 +1,4 @@
-const GITHUB_API = 'https://api.github.com';
+import { GITHUB_API, GitHubApiError, githubFetch } from './github-client.js';
 
 interface GitHubRepo {
   name: string;
@@ -18,18 +18,13 @@ export async function fetchUserRepos(
   username: string,
   token: string
 ): Promise<GitHubRepo[]> {
-  const response = await fetch(
-    `${GITHUB_API}/users/${username}/repos?per_page=100&sort=updated`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github.v3+json',
-      },
-    }
+  const response = await githubFetch(
+    `${GITHUB_API}/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`,
+    token
   );
 
   if (!response.ok) {
-    throw new Error(`GitHub API error: ${response.status}`);
+    throw new GitHubApiError(response.status, `GitHub repos error: ${response.status}`);
   }
 
   return response.json();
@@ -42,17 +37,15 @@ export async function fetchUserEvents(
   const allEvents: GitHubEvent[] = [];
 
   for (let page = 1; page <= 3; page++) {
-    const response = await fetch(
-      `${GITHUB_API}/users/${username}/events/public?per_page=100&page=${page}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github.v3+json',
-        },
-      }
+    const response = await githubFetch(
+      `${GITHUB_API}/users/${encodeURIComponent(username)}/events/public?per_page=100&page=${page}`,
+      token
     );
 
-    if (!response.ok) break;
+    if (!response.ok) {
+      console.warn(`GitHub events error (page ${page}): ${response.status}`);
+      break;
+    }
 
     const events: GitHubEvent[] = await response.json();
     if (events.length === 0) break;
@@ -64,18 +57,10 @@ export async function fetchUserEvents(
 }
 
 export async function fetchUserProfile(username: string, token: string) {
-  const response = await fetch(
-    `${GITHUB_API}/users/${username}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github.v3+json',
-      },
-    }
-  );
+  const response = await githubFetch(`${GITHUB_API}/users/${encodeURIComponent(username)}`, token);
 
   if (!response.ok) {
-    throw new Error(`User not found: ${response.status}`);
+    throw new GitHubApiError(response.status, `GitHub profile error: ${response.status}`);
   }
 
   return response.json();

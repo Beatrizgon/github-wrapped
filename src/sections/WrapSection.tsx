@@ -36,11 +36,12 @@ export function WrapSection({ username, triggerCount, locale, t, onLoadingChange
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const r = await fetch(`/.netlify/functions/wrapped?username=${encodeURIComponent(user)}&locale=${locale}&tz=${encodeURIComponent(tz)}`);
-      if (!r.ok) throw new Error('err');
+      if (r.status === 404) { setError(t.error); return; }
+      if (!r.ok) throw new Error(`wrapped ${r.status}`);
       setData(await r.json());
-    } catch { setError(t.error); }
+    } catch { setError(t.errorServer); }
     finally { setLoading(false); onLoadingChange(false); }
-  }, [locale, t.error, onLoadingChange]);
+  }, [locale, t.error, t.errorServer, onLoadingChange]);
 
   useEffect(() => { if (username && triggerCount > 0) fetchWrapped(username); }, [username, triggerCount, fetchWrapped]);
 

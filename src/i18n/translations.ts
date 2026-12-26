@@ -49,7 +49,8 @@ export const translations = {
     searchPlaceholder: 'Digite um username',
     searchButton: 'Gerar wrap',
     loading: 'Buscando dados...',
-    error: 'Não foi possível buscar os dados. Verifique o username.',
+    error: 'Usuário não encontrado. Verifique o username.',
+    errorServer: 'Não foi possível buscar os dados agora. Tente novamente em alguns minutos.',
     trendingError: 'Não foi possível carregar as tendências do GitHub. Tente novamente.',
     stats: {
       commits: 'COMMITS',
@@ -122,7 +123,8 @@ export const translations = {
     searchPlaceholder: 'Enter a username',
     searchButton: 'Generate wrap',
     loading: 'Fetching data...',
-    error: 'Could not fetch data. Please check the username.',
+    error: 'User not found. Please check the username.',
+    errorServer: 'Could not fetch data right now. Please try again in a few minutes.',
     trendingError: 'Could not load GitHub trending repositories. Please try again.',
     stats: {
       commits: 'COMMITS',

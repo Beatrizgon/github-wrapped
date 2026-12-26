@@ -6,6 +6,7 @@ import {
 } from '../../lib/github.js';
 import { aggregateStats, isValidTimeZone } from '../../lib/aggregate.js';
 import { generateNarrative } from '../../lib/gemini.js';
+import { GitHubApiError } from '../../lib/github-client.js';
 
 export default async (req: Request, context: Context) => {
   const url = new URL(req.url);
@@ -67,11 +68,26 @@ export default async (req: Request, context: Context) => {
       },
     });
   } catch (error) {
+    // Só culpa o username quando o GitHub disse que ele não existe (404).
+    const status = error instanceof GitHubApiError ? error.status : 0;
+    console.error('Wrapped error:', error);
+
+    if (status === 404) {
+      return new Response(
+        JSON.stringify({ error: 'Usuário não encontrado. Verifique o username.' }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 403/429: limite de requisições do GitHub; o resto: falha do GitHub ou nossa.
+    const rateLimited = status === 403 || status === 429;
     return new Response(
       JSON.stringify({
-        error: 'Não foi possível buscar os dados. Verifique o username.',
+        error: rateLimited
+          ? 'Limite de requisições do GitHub atingido. Tente novamente em alguns minutos.'
+          : 'Não foi possível buscar os dados no GitHub agora.',
       }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+      { status: rateLimited ? 503 : 502, headers: { 'Content-Type': 'application/json' } }
     );
   }
 };

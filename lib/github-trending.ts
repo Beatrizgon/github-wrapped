@@ -1,6 +1,6 @@
 // lib/github-trending.ts
 
-const GITHUB_API = 'https://api.github.com';
+import { GITHUB_API, GitHubApiError, githubFetch } from './github-client.js';
 
 export type TrendingPeriod = 'day' | 'week' | 'month';
 
@@ -59,16 +59,15 @@ export async function fetchRepoReadme(
   token: string
 ): Promise<string | null> {
   const [owner, repo] = fullName.split('/');
-  const response = await fetch(`${GITHUB_API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github.raw',
-    },
-  });
+  const response = await githubFetch(
+    `${GITHUB_API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`,
+    token,
+    'application/vnd.github.raw'
+  );
 
   if (response.status === 404) return null;
   if (!response.ok) {
-    throw new Error(`GitHub README error for ${fullName}: ${response.status}`);
+    throw new GitHubApiError(response.status, `GitHub README error for ${fullName}: ${response.status}`);
   }
 
   return response.text();
@@ -110,15 +109,10 @@ export async function fetchTrendingRepos(
 
   const url = `${GITHUB_API}/search/repositories?q=${encodeURIComponent(query)}&sort=stars&order=desc&per_page=${limit}`;
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github.v3+json',
-    },
-  });
+  const response = await githubFetch(url, token);
 
   if (!response.ok) {
-    throw new Error(`GitHub search error: ${response.status}`);
+    throw new GitHubApiError(response.status, `GitHub search error: ${response.status}`);
   }
 
   const data: GitHubSearchResponse = await response.json();
